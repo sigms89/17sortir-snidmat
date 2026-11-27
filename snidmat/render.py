@@ -53,6 +53,11 @@ def load_image(src):
 
 
 def tilefni(p):
+    import datetime
+    today = datetime.date.today().isoformat()
+    for o in CFG.get('tilefni_timabundid', []):
+        if p['id'] in o['ids'] and today <= o['til']:
+            return o['tilefni']
     name = html.unescape(p['name']).lower()
     for key, label in CFG['tilefni_ur_nafni']:
         if key in name:

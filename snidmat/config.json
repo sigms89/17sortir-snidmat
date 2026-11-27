@@ -157,19 +157,33 @@
   ],
   "_prufa": "Vörur í prufustraumnum docs/feed-prufa.csv. Tengið hann fyrst; skiptið yfir í feed.csv þegar útlitið hefur verið staðfest í Meta.",
   "prufa": [
+    591,
+    608,
     1069,
-    1828,
-    1820,
-    1292,
-    2062,
-    1216,
+    1116,
     1207,
     1211,
+    1216,
     1257,
-    1116
+    1292,
+    1313,
+    1820,
+    1828,
+    2062
   ],
   "_fast_gildi": "Reitir sem eru skrifaðir óbreyttir í strauminn. WooCommerce-viðbótin notar custom_label_4 fyrir eigin slóð; hún er endurskrifuð hér svo hún haldist rétt.",
   "fast_gildi": {
     "custom_label_4": "https://17sortir.is/fbcollection/"
-  }
+  },
+  "_tilefni_timabundid": "Tímabundið tilefni sem gengur framar öllu öðru, t.d. vörur í jólaherferð sem eru annars flokkaðar sem fermingar. Fellur sjálfkrafa úr gildi eftir dagsetninguna 'til'.",
+  "tilefni_timabundid": [
+    {
+      "ids": [
+        608,
+        631
+      ],
+      "tilefni": "Jól",
+      "til": "2026-12-31"
+    }
+  ]
 }
