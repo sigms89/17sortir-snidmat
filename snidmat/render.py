@@ -213,7 +213,7 @@ def main():
                 link = f"{CFG['pages_base']}/img/{pid}.jpg?v={h[:8]}"
                 rows.append({'name': name, 'pid': pid, 'tag': tag, 'persona': persona, 'file': f'{pid}.jpg', 'hash': h})
             for rid in ids:
-                feed.append({'id': rid, 'image_link': link, CFG['label_field']: label})
+                feed.append({'id': rid, 'image_link': link, CFG['label_field']: label, '_pid': pid})
         browser.close()
 
     # hreinsa myndir af vörum sem eru horfnar eða fá ekki lengur sniðmát
@@ -222,9 +222,14 @@ def main():
         if f.name not in keep:
             f.unlink()
 
-    with open(DOCS / 'feed.csv', 'w', newline='', encoding='utf-8') as fh:
-        wr = csv.DictWriter(fh, fieldnames=['id', 'image_link', CFG['label_field']])
-        wr.writeheader(); wr.writerows(feed)
+    cols = ['id', 'image_link', CFG['label_field']]
+    def write(name, rows_):
+        with open(DOCS / name, 'w', newline='', encoding='utf-8') as fh:
+            wr = csv.DictWriter(fh, fieldnames=cols, extrasaction='ignore')
+            wr.writeheader(); wr.writerows(rows_)
+    write('feed.csv', feed)
+    prufa = set(CFG.get('prufa', []))
+    write('feed-prufa.csv', [f for f in feed if f['_pid'] in prufa])
     man_path.write_text(json.dumps(new_manifest, ensure_ascii=False, indent=1))
     personas = sum(1 for r in rows if r['persona'])
     stats = (f"{len(items)} vörur í búðinni. {len(rows)} með sniðmáti, þar af {personas} merktar „persóna“. "

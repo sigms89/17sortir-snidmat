@@ -154,5 +154,18 @@
     "bluey",
     "police",
     "kærleiksbirnir"
+  ],
+  "_prufa": "Vörur í prufustraumnum docs/feed-prufa.csv. Tengið hann fyrst; skiptið yfir í feed.csv þegar útlitið hefur verið staðfest í Meta.",
+  "prufa": [
+    1069,
+    1828,
+    1820,
+    1292,
+    2062,
+    1216,
+    1207,
+    1211,
+    1257,
+    1116
   ]
 }
