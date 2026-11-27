@@ -1,0 +1,47 @@
+{
+  "template_version": "B-1",
+  "shop": "https://17sortir.is",
+  "pages_base": "https://sigms89.github.io/17sortir-snidmat",
+  "label_field": "custom_label_4",
+  "min_portrait_ratio": 1.15,
+
+  "_tilefni": "Fyrsta orðið sem finnst í nafni vörunnar ræður, annars fyrsti flokkurinn í röðinni sem varan er í.",
+  "tilefni_ur_nafni": [
+    ["áramót", "Áramót"],
+    ["jól", "Jól"],
+    ["páska", "Páskar"],
+    ["konudag", "Konudagur"],
+    ["bóndadag", "Bóndadagur"],
+    ["mæðradag", "Mæðradagur"],
+    ["hrekkjav", "Hrekkjavaka"],
+    ["ferming", "Fermingar"],
+    ["brúðar", "Brúðkaup"],
+    ["útskrift", "Útskrift"]
+  ],
+  "tilefni_ur_flokki": [
+    ["Jóla & áramótavörur", "Jól"],
+    ["Áramótavörur", "Áramót"],
+    ["Hrekkjavaka", "Hrekkjavaka"],
+    ["Fermingar", "Fermingar"],
+    ["Brúðkaup", "Brúðkaup"],
+    ["Útskriftir", "Útskrift"],
+    ["Kynjaveislu og babyshower", "Babyshower"],
+    ["Nafnaveislur", "Nafnaveislur"],
+    ["Barnaafmæli", "Barnaafmæli"],
+    ["Tækifæriskökur", "Tækifæri"],
+    ["Fyrirtæki", "Fyrirtæki"],
+    ["Veislubitar", "Veislubitar"],
+    ["Vegan vörur", "Vegan"],
+    ["Eftirréttir", "Eftirréttir"],
+    ["Kökur", "Kökur"]
+  ],
+
+  "_personur": "Vörur sem bera persónur sem aðrir eiga. Þær fá merkið 'persona' svo hægt sé að sía þær úr auglýsingum. Bætið við eftir þörfum.",
+  "personur": [
+    "barbie", "minions", "hello kitty", "pokémon", "pokemon", "toy story", "spiderman", "spider-man",
+    "iron man", "captain america", "star wars", "minecraft", "frozen", "sonic", "stitch", "angel",
+    "hvolpasveit", "paw patrol", "labubu", "harry potter", "my melody", "ariel", "lína langsokkur",
+    "gurra grís", "mína mús", "minnie", "mikki", "bambi", "kærleiksbirn", "sólskinsbangsi", "lol",
+    "k-pop", "kpop", "squishmallow", "tik tok", "tiktok", "batman", "superman", "pjattaðir", "kuromi", "bluey"
+  ]
+}

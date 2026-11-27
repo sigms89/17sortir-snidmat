@@ -1,0 +1,238 @@
+"""17 sortir: dagleg keyrsla sniðmáts B (kaka í fullri hæð, hliðarspjald).
+
+1. Sækir allar birtar vörur úr opnu vöruviðmóti WooCommerce.
+2. Teiknar 1080x1080 mynd fyrir hverja vöru sem er með mynd á hæðina.
+   Ferningar og breiðar myndir (oftast hönnuð grafík með texta) eru látnar óbreyttar.
+3. Skrifar viðbótarstraum (docs/feed.csv) fyrir Meta og yfirlitssíðu (docs/index.html).
+Aðeins nýjar eða breyttar vörur eru teiknaðar aftur.
+"""
+import base64, csv, hashlib, html, io, json, os, re, sys, time, urllib.request
+from pathlib import Path
+from PIL import Image
+
+HERE = Path(__file__).parent
+ROOT = HERE.parent
+DOCS = ROOT / 'docs'
+IMG = DOCS / 'img'
+CFG = json.loads((HERE / 'config.json').read_text())
+W = H = 1080
+PHOTO_W = 810           # kakan fær alla hæðina, spjaldið er 270 px
+BAND = '#FBF6F3'; ROSE = '#DFBDB1'; INK = '#8E6B60'; LOGO_INK = '#D2A494'
+UA = {'User-Agent': 'Velora-17sortir-snidmat/1.0 (+https://velora.is)'}
+
+
+# ---------- gögn ----------
+def fetch(url, tries=3):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except Exception as e:
+            if i == tries - 1:
+                raise
+            time.sleep(3 * (i + 1))
+
+
+def products():
+    local = os.environ.get('SNIDMAT_PRODUCTS')  # til prófunar án nets
+    if local:
+        return json.loads(Path(local).read_text())
+    out, page = [], 1
+    while True:
+        batch = json.loads(fetch(f"{CFG['shop']}/wp-json/wc/store/v1/products?per_page=100&page={page}"))
+        if not batch:
+            return out
+        out += batch
+        page += 1
+
+
+def load_image(src):
+    if src.startswith('file://'):
+        return Image.open(src[7:]).convert('RGB')
+    return Image.open(io.BytesIO(fetch(src))).convert('RGB')
+
+
+def tilefni(p):
+    name = html.unescape(p['name']).lower()
+    for key, label in CFG['tilefni_ur_nafni']:
+        if key in name:
+            return label
+    cats = [html.unescape(c['name']) for c in p.get('categories', [])]
+    for cat, label in CFG['tilefni_ur_flokki']:
+        if cat in cats:
+            return label
+    return ''
+
+
+def is_persona(p):
+    name = html.unescape(p['name']).lower()
+    return any(re.search(r'(?<!\w)' + re.escape(k) + r'(?!\w)', name) for k in CFG['personur'])
+
+
+def retailer_ids(p):
+    """Í vörulista Meta er hver stærð sér vara með auðkenni afbrigðisins."""
+    vs = [v['id'] for v in p.get('variations', [])]
+    return vs or [p['id']]
+
+
+# ---------- teikning ----------
+def photo_column(img):
+    """Kakan í fullri hæð. Breiðari myndir: veggurinn skorinn til hliðanna.
+    Mjórri myndir: hliðarnar framlengdar úr ystu dálkum myndarinnar."""
+    nat = round(img.width * H / img.height)
+    r = img.resize((nat, H), Image.LANCZOS)
+    if nat >= PHOTO_W:
+        left = (nat - PHOTO_W) // 2
+        return r.crop((left, 0, left + PHOTO_W, H))
+    from PIL import ImageFilter
+    col = Image.new('RGB', (PHOTO_W, H))
+    side = (PHOTO_W - nat) // 2 + 50
+    for x0, pos in ((0, 0), (nat - 6, PHOTO_W - side)):
+        strip = r.crop((x0, 0, x0 + 6, H)).resize((1, H), Image.BOX)
+        col.paste(strip.filter(ImageFilter.GaussianBlur(55)).resize((side, H)), (pos, 0))
+    mask = Image.new('L', (nat, H), 255)
+    px = mask.load()
+    for x in range(50):
+        a = round(255 * (x / 50) ** 1.6)
+        for y in range(H):
+            px[x, y] = a; px[nat - 1 - x, y] = a
+    col.paste(r, ((PHOTO_W - nat) // 2, 0), mask)
+    return col
+
+
+def b64(path):
+    return base64.b64encode(Path(path).read_bytes()).decode()
+
+
+FONTS = (
+    "@font-face{font-family:Playfair;font-style:italic;font-weight:400;"
+    f"src:url(data:font/woff2;base64,{b64(HERE / 'assets/playfair-display-latin-400-italic.woff2')})}}"
+    "@font-face{font-family:Poppins;font-weight:500;"
+    f"src:url(data:font/woff2;base64,{b64(HERE / 'assets/poppins-latin-500-normal.woff2')})}}"
+)
+LOGO = (HERE / 'assets/logo.svg').read_text().replace(
+    'width="805" height="805"', 'width="176" height="176"').replace('#DFBDB1', LOGO_INK)
+
+
+def card_html(photo_jpg_b64, tag):
+    pan = W - PHOTO_W
+    tsize = min(46, round((pan - 44) / (max(len(tag), 1) * 0.47)))
+    tag_html = f'<div class="tag" style="font-size:{tsize}px">{html.escape(tag)}</div>' if tag else '<div></div>'
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
+*{{margin:0;box-sizing:border-box}}
+body{{width:{W}px;height:{H}px;overflow:hidden;background:{BAND}}}
+.ph{{position:absolute;left:0;top:0;width:{PHOTO_W}px;height:{H}px;background:url(data:image/jpeg;base64,{photo_jpg_b64}) center/cover}}
+.pan{{position:absolute;right:0;top:0;width:{pan}px;height:{H}px;background:{BAND};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:84px 0 72px}}
+.pan::before{{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:{ROSE}}}
+.tag{{font-family:Playfair,serif;font-style:italic;line-height:1.1;color:{INK};text-align:center;padding:0 18px}}
+.url{{font:500 28px/1 Poppins,sans-serif;letter-spacing:.02em;color:{INK}}}
+</style></head><body><div class="ph"></div>
+<div class="pan">{tag_html}<div>{LOGO}</div><div class="url">17sortir.is</div></div></body></html>"""
+
+
+# ---------- yfirlit ----------
+def overview(rows, skipped, stats):
+    def card(r):
+        badge = '<span class="b">persóna</span>' if r['persona'] else ''
+        return (f'<figure><a href="img/{r["file"]}"><img loading="lazy" src="img/{r["file"]}?v={r["hash"][:8]}" alt=""></a>'
+                f'<figcaption><b>{html.escape(r["name"])}</b>{badge}<small>{html.escape(r["tag"] or "ekkert tilefni")} · id {r["pid"]}</small></figcaption></figure>')
+    def skip(s):
+        img = f'<a href="{html.escape(s["src"])}">mynd</a>' if s.get('src') else ''
+        return f'<tr><td>{html.escape(s["name"])}</td><td>{s["pid"]}</td><td>{html.escape(s["why"])}</td><td>{img}</td></tr>'
+    return f"""<!DOCTYPE html><html lang="is"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>17 sortir: sniðmát, yfirlit</title><style>
+body{{margin:0;font:15px/1.5 system-ui,sans-serif;background:#FBF6F3;color:#4a3a35}}
+.w{{max-width:1200px;margin:0 auto;padding:32px 16px}}h1{{font:500 32px/1.1 Georgia,serif;margin:0 0 8px}}
+.s{{color:#8E6B60;margin:0 0 24px}}.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
+figure{{margin:0;background:#fff;border:1px solid #ecdcd5;border-radius:8px;overflow:hidden}}
+figure img{{width:100%;display:block;aspect-ratio:1}}figcaption{{padding:8px 10px;font-size:13px}}
+figcaption b{{display:block;font-weight:600}}small{{color:#8E6B60}}.b{{background:#f6d9cf;border-radius:4px;padding:0 6px;font-size:11px;margin-left:6px}}
+table{{border-collapse:collapse;width:100%;background:#fff;margin-top:12px}}td,th{{border-bottom:1px solid #ecdcd5;padding:6px 8px;text-align:left;font-size:13px}}
+h2{{font:500 22px Georgia,serif;margin:36px 0 4px}}
+</style></head><body><div class="w"><h1>Sniðmát B: allar vörur</h1>
+<p class="s">{stats}</p><div class="g">{''.join(card(r) for r in rows)}</div>
+<h2>Látnar óbreyttar ({len(skipped)})</h2><p class="s">Þessar fá ekki sniðmát. Myndin í Meta helst eins og hún er.</p>
+<table><tr><th>Vara</th><th>id</th><th>Ástæða</th><th></th></tr>{''.join(skip(s) for s in skipped)}</table>
+<p class="s" style="margin-top:24px">Straumur fyrir Meta: <a href="feed.csv">feed.csv</a></p></div></body></html>"""
+
+
+# ---------- keyrsla ----------
+def main():
+    IMG.mkdir(parents=True, exist_ok=True)
+    man_path = DOCS / 'manifest.json'
+    manifest = json.loads(man_path.read_text()) if man_path.exists() else {}
+    items = products()
+    print(f'{len(items)} vörur sóttar')
+
+    from playwright.sync_api import sync_playwright
+    rows, skipped, feed, new_manifest = [], [], [], {}
+    rendered = 0
+    with sync_playwright() as p:
+        browser = p.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}),
+                                    args=['--no-sandbox'])
+        page = browser.new_page(viewport={'width': W, 'height': H})
+        for it in items:
+            name = html.unescape(it['name']); pid = it['id']
+            imgs = it.get('images') or []
+            src = imgs[0]['src'] if imgs else ''
+            persona = is_persona(it)
+            label = 'persona' if persona else 'eigin'
+            ids = retailer_ids(it)
+            if not src or 'woocommerce-placeholder' in src:
+                skipped.append({'name': name, 'pid': pid, 'why': 'engin vörumynd', 'src': src})
+                continue
+            tag = tilefni(it)
+            h = hashlib.sha1(f"{src}|{tag}|{CFG['template_version']}".encode()).hexdigest()
+            old = manifest.get(str(pid))
+            out = IMG / f'{pid}.jpg'
+            if old and old['hash'] == h and out.exists() and old.get('status') == 'ok':
+                status = 'ok'
+            elif old and old['hash'] == h and old.get('status') == 'skip':
+                status = 'skip'
+            else:
+                try:
+                    img = load_image(src)
+                except Exception as e:
+                    skipped.append({'name': name, 'pid': pid, 'why': f'gat ekki sótt mynd ({e.__class__.__name__})', 'src': src})
+                    continue
+                if img.height / img.width < CFG['min_portrait_ratio']:
+                    status = 'skip'
+                else:
+                    buf = io.BytesIO(); photo_column(img).save(buf, 'JPEG', quality=92)
+                    page.set_content(card_html(base64.b64encode(buf.getvalue()).decode(), tag))
+                    page.wait_for_timeout(150)
+                    png = page.screenshot(type='png')
+                    Image.open(io.BytesIO(png)).convert('RGB').save(out, 'JPEG', quality=88, optimize=True)
+                    status = 'ok'; rendered += 1
+            new_manifest[str(pid)] = {'hash': h, 'status': status, 'name': name}
+            if status == 'skip':
+                skipped.append({'name': name, 'pid': pid, 'why': 'ferningur eða breið mynd (oft hönnuð grafík með texta)', 'src': src})
+                link = src
+            else:
+                link = f"{CFG['pages_base']}/img/{pid}.jpg?v={h[:8]}"
+                rows.append({'name': name, 'pid': pid, 'tag': tag, 'persona': persona, 'file': f'{pid}.jpg', 'hash': h})
+            for rid in ids:
+                feed.append({'id': rid, 'image_link': link, CFG['label_field']: label})
+        browser.close()
+
+    # hreinsa myndir af vörum sem eru horfnar eða fá ekki lengur sniðmát
+    keep = {f"{r['pid']}.jpg" for r in rows}
+    for f in IMG.glob('*.jpg'):
+        if f.name not in keep:
+            f.unlink()
+
+    with open(DOCS / 'feed.csv', 'w', newline='', encoding='utf-8') as fh:
+        wr = csv.DictWriter(fh, fieldnames=['id', 'image_link', CFG['label_field']])
+        wr.writeheader(); wr.writerows(feed)
+    man_path.write_text(json.dumps(new_manifest, ensure_ascii=False, indent=1))
+    personas = sum(1 for r in rows if r['persona'])
+    stats = (f"{len(items)} vörur í búðinni. {len(rows)} með sniðmáti, þar af {personas} merktar „persóna“. "
+             f"{len(skipped)} látnar óbreyttar. {len(feed)} línur í straumnum (ein á hverja stærð). "
+             f"Teiknað í þessari keyrslu: {rendered}. Útgáfa sniðmáts: {CFG['template_version']}.")
+    (DOCS / 'index.html').write_text(overview(rows, skipped, stats), encoding='utf-8')
+    (DOCS / '.nojekyll').write_text('')
+    print(stats)
+
+
+if __name__ == '__main__':
+    main()
