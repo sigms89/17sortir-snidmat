@@ -66,7 +66,8 @@ def tilefni(p):
 
 def is_persona(p):
     name = html.unescape(p['name']).lower()
-    return any(re.search(r'(?<!\w)' + re.escape(k) + r'(?!\w)', name) for k in CFG['personur'])
+    # orðið þarf að byrja á orðaskilum; stutt orð (3 stafir eða færri) þurfa líka að enda á orðaskilum
+    return any(re.search(r'(?<!\w)' + re.escape(k) + (r'(?!\w)' if len(k) <= 3 else ''), name) for k in CFG['personur'])
 
 
 def retailer_ids(p):
