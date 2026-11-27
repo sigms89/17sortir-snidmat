@@ -245,6 +245,10 @@ def main():
              f"Teiknað í þessari keyrslu: {rendered}. Útgáfa sniðmáts: {CFG['template_version']}.")
     (DOCS / 'index.html').write_text(overview(rows, skipped, stats), encoding='utf-8')
     (DOCS / '.nojekyll').write_text('')
+    # GitHub slekkur á tímasettum keyrslum í opnum repo-um eftir 60 daga án virkni.
+    # Þessi skrá breytist í hverri keyrslu svo alltaf verður til commit.
+    import datetime
+    (DOCS / 'sidasta-keyrsla.txt').write_text(datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC') + '\n' + stats + '\n', encoding='utf-8')
     print(stats)
 
 
