@@ -222,7 +222,10 @@ def main():
         if f.name not in keep:
             f.unlink()
 
-    cols = ['id', 'image_link', CFG['label_field']]
+    fixed = CFG.get('fast_gildi', {})
+    for f in feed:
+        f.update(fixed)
+    cols = ['id', 'image_link', CFG['label_field']] + list(fixed)
     def write(name, rows_):
         with open(DOCS / name, 'w', newline='', encoding='utf-8') as fh:
             wr = csv.DictWriter(fh, fieldnames=cols, extrasaction='ignore')

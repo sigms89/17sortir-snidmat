@@ -2,7 +2,7 @@
   "template_version": "B-1",
   "shop": "https://17sortir.is",
   "pages_base": "https://sigms89.github.io/17sortir-snidmat",
-  "label_field": "custom_label_4",
+  "label_field": "custom_label_0",
   "min_portrait_ratio": 1.15,
   "_tilefni": "Fyrsta orðið sem finnst í nafni vörunnar ræður, annars fyrsti flokkurinn í röðinni sem varan er í.",
   "tilefni_ur_nafni": [
@@ -167,5 +167,9 @@
     1211,
     1257,
     1116
-  ]
+  ],
+  "_fast_gildi": "Reitir sem eru skrifaðir óbreyttir í strauminn. WooCommerce-viðbótin notar custom_label_4 fyrir eigin slóð; hún er endurskrifuð hér svo hún haldist rétt.",
+  "fast_gildi": {
+    "custom_label_4": "https://17sortir.is/fbcollection/"
+  }
 }
