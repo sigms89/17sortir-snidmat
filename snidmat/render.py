@@ -188,7 +188,8 @@ def main():
                 skipped.append({'name': name, 'pid': pid, 'why': 'engin vörumynd', 'src': src})
                 continue
             tag = tilefni(it)
-            h = hashlib.sha1(f"{src}|{tag}|{CFG['template_version']}".encode()).hexdigest()
+            allowed = pid in CFG.get('leyfa_ferning', [])
+            h = hashlib.sha1((f"{src}|{tag}|{CFG['template_version']}" + ('|L' if allowed else '')).encode()).hexdigest()
             old = manifest.get(str(pid))
             out = IMG / f'{pid}.jpg'
             if old and old['hash'] == h and out.exists() and old.get('status') == 'ok':
@@ -201,7 +202,7 @@ def main():
                 except Exception as e:
                     skipped.append({'name': name, 'pid': pid, 'why': f'gat ekki sótt mynd ({e.__class__.__name__})', 'src': src})
                     continue
-                if img.height / img.width < CFG['min_portrait_ratio']:
+                if img.height / img.width < CFG['min_portrait_ratio'] and not allowed:
                     status = 'skip'
                 else:
                     buf = io.BytesIO(); photo_column(img).save(buf, 'JPEG', quality=92)
