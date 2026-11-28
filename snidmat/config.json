@@ -195,5 +195,20 @@
   "leyfa_ferning": [
     357,
     7203
-  ]
+  ],
+  "_arstidir": "Tilefni úr flokki sem gildir aðeins á árstíð (MM-DD). Utan hennar fær varan næsta flokk, t.d. Kransabitar sýna 'Jól' í nóv-des en 'Fermingar' annars. Tilefni úr nafni vörunnar (Jólakrans) gildir alltaf.",
+  "arstidir": {
+    "Jól": [
+      "11-01",
+      "12-26"
+    ],
+    "Áramót": [
+      "12-15",
+      "01-06"
+    ],
+    "Hrekkjavaka": [
+      "10-01",
+      "10-31"
+    ]
+  }
 }

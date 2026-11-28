@@ -63,8 +63,15 @@ def tilefni(p):
         if key in name:
             return label
     cats = [html.unescape(c['name']) for c in p.get('categories', [])]
+    md = today[5:]
+    def in_season(label):
+        s = CFG.get('arstidir', {}).get(label)
+        if not s:
+            return True
+        a, b = s
+        return a <= md <= b if a <= b else (md >= a or md <= b)
     for cat, label in CFG['tilefni_ur_flokki']:
-        if cat in cats:
+        if cat in cats and in_season(label):
             return label
     return ''
 
