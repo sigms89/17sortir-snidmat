@@ -1,5 +1,5 @@
 {
-  "template_version": "C-3",
+  "template_version": "C-4",
   "shop": "https://17sortir.is",
   "pages_base": "https://sigms89.github.io/17sortir-snidmat",
   "label_field": "custom_label_0",
@@ -302,5 +302,7 @@
     ]
   },
   "_duka_bil": "Bil á milli boga í blúndunni í px (af 1080). Bogarnir eru hreinir hálfhringir (radíus = bil/2), eins og hringir lógósins. 108 = 10 bogar, 120 = 9 bogar, 135 = 8 bogar.",
-  "duka_bil": 120
+  "duka_bil": 120,
+  "perlur": 17,
+  "_perlur": "Fjöldi perla (gata) í hverjum boga blúndunnar. 17, eins og sortirnar hennar Hnallþóru."
 }

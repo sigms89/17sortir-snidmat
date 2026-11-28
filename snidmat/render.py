@@ -146,36 +146,60 @@ def doily_motif():
     return 'blom'
 
 
-def doily_svg(motif, P=108):
+def doily_svg(motif, P=108, Wd=130):
     """Blúndubrún teiknuð sem vektor: hálfhringir eins og hringir lógósins."""
     import math
-    R = P / 2; CX = R + 2; Wd, Hd = 130, 1080
+    R = P / 2; CX = R + 2; Hd = 1080
     parts, holes = [], []
     sc = R / 54
     for k in range(-1, Hd // int(P) + 2):
         cy = P / 2 + k * P
         parts.append(f'<circle cx="{CX}" cy="{cy}" r="{R}"/>')
-        fx, fy = CX - 8 * sc, cy
+        # mynstrið situr allt vinstra megin við skilin, svo götin sýna alltaf myndina undir
+        fx, fy = CX - 21 * sc, cy
         if motif == 'stjarna':
-            n, off, rx, ry = 6, 12 * sc, 4.2 * sc, 8.5 * sc
+            n, off, rx, ry = 6, 10 * sc, 3.6 * sc, 7.4 * sc
         else:
-            n, off, rx, ry = 5, 10 * sc, 5.6 * sc, 7.2 * sc
+            n, off, rx, ry = 5, 8.5 * sc, 4.8 * sc, 6.2 * sc
         for i in range(n):
             a = i * 360 / n - 90
             x, y = fx + off * math.cos(math.radians(a)), fy + off * math.sin(math.radians(a))
             holes.append(f'<ellipse cx="{x:.2f}" cy="{y:.2f}" rx="{rx:.2f}" ry="{ry:.2f}" transform="rotate({a + 90:.1f} {x:.2f} {y:.2f})"/>')
         holes.append(f'<circle cx="{fx:.2f}" cy="{fy}" r="{3 * sc:.2f}"/>')
-        nd = round(13 * sc)
+        nd = CFG.get('perlur', 17)   # sautján perlur í hverjum boga: ein fyrir hverja sort
         for i in range(nd):
-            a = math.radians(105 + i * 150 / (nd - 1))
+            a = math.radians(100 + i * 160 / (nd - 1))
             holes.append(f'<circle cx="{CX + (R - 11) * math.cos(a):.2f}" cy="{cy + (R - 11) * math.sin(a):.2f}" r="2.1"/>')
         holes.append(f'<circle cx="{CX + 10}" cy="{cy + P / 2}" r="3.2"/>')
-    for y in range(4, Hd, 10):
-        holes.append(f'<circle cx="{CX + 40}" cy="{y}" r="1.6"/>')
+    if CFG.get('gull') != 'saumur':
+        for y in range(4, Hd, 10):
+            holes.append(f'<circle cx="{CX + 40}" cy="{y}" r="1.6"/>')
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{Wd}" height="{Hd}" viewBox="0 0 {Wd} {Hd}"><defs><mask id="m">'
            f'<g fill="#fff"><rect x="{CX}" y="0" width="{Wd - CX}" height="{Hd}"/>{"".join(parts)}</g>'
            f'<g fill="#000">{"".join(holes)}</g></mask></defs><rect width="{Wd}" height="{Hd}" fill="#fff" mask="url(#m)"/></svg>')
     return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode(), CX
+
+
+GULL = ('<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6D29A"/>'
+        '<stop offset=".38" stop-color="#B48E43"/><stop offset=".55" stop-color="#EFE0B2"/>'
+        '<stop offset=".8" stop-color="#A9853B"/><stop offset="1" stop-color="#D6BA78"/></linearGradient>')
+
+
+def gull_svg(kind, P, Wd):
+    """Gylling eins og gullbrún á sparistelli: fylgir bogunum eða saumnum, aldrei lógóinu."""
+    R = P / 2; CX = R + 2; Hd = 1080; out = []
+    if kind in ('brun', 'baedi'):
+        r = R - 4.5
+        for k in range(-1, Hd // int(P) + 2):
+            cy = P / 2 + k * P
+            out.append(f'<path d="M{CX:.2f} {cy - r:.2f} A{r:.2f} {r:.2f} 0 0 0 {CX:.2f} {cy + r:.2f}" fill="none" stroke="url(#g)" stroke-width="1.6"/>')
+    if kind in ('saumur', 'baedi'):
+        for y in range(4, Hd, 10):
+            out.append(f'<circle cx="{CX + 40}" cy="{y}" r="1.5" fill="#B8954A"/>')
+    if not out:
+        return ''
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{Wd}" height="{Hd}" viewBox="0 0 {Wd} {Hd}"><defs>{GULL}</defs>{"".join(out)}</svg>')
+    return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
 
 
 LOGO = (HERE / 'assets/logo.svg').read_text().replace(
@@ -188,22 +212,27 @@ def card_html(photo_jpg_b64, tag, motif):
     avail = pan - 90
     size = min(52, round(avail / (max(len(big), 1) * 0.53)))
     pre_html = f'<span class="pre">{html.escape(pre)}</span>' if pre else ''
-    dv, dcx = doily_svg(motif, CFG.get('duka_bil', 120))
-    L = PHOTO_W - round(dcx)
+    P = CFG.get('duka_bil', 120)
+    L = PHOTO_W - round(P / 2 + 2)
+    DW = W - L   # pappír blúndunnar nær alla leið út að hægri brún, svo engin skil sjást á spjaldinu
+    dv, _ = doily_svg(motif, P, DW)
+    gv = gull_svg(CFG.get('gull', ''), P, DW)
+    gull_div = f'<div class="gl" style="position:absolute;left:{L}px;top:0;width:{DW}px;height:{H}px;background:url({gv}) 0 0/{DW}px {H}px no-repeat"></div>' if gv else ''
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 *{{margin:0;box-sizing:border-box}}
 body{{width:{W}px;height:{H}px;overflow:hidden;background:{PAPER};position:relative}}
 .ph{{position:absolute;left:0;top:0;width:{PHOTO_W}px;height:{H}px;background:url(data:image/jpeg;base64,{photo_jpg_b64}) center/cover}}
 .pan{{position:absolute;left:{PHOTO_W}px;top:0;width:{pan}px;height:{H}px;background:url({PAPER_URL}) center/cover}}
-.dw{{position:absolute;left:{L}px;top:0;width:130px;height:{H}px;filter:drop-shadow(-1.5px 1.5px 2px rgba(90,55,45,.24))}}
-.dm{{width:130px;height:{H}px;background:url({PAPER_URL}) center/cover;-webkit-mask:url({dv}) 0 0/130px {H}px no-repeat;mask:url({dv}) 0 0/130px {H}px no-repeat}}
+.dw{{position:absolute;left:{L}px;top:0;width:{DW}px;height:{H}px;filter:drop-shadow(-1.5px 1.5px 2px rgba(90,55,45,.24))}}
+.dm{{width:{DW}px;height:{H}px;background:url({PAPER_URL}) center/{DW}px {H}px no-repeat;-webkit-mask:url({dv}) 0 0/{DW}px {H}px no-repeat;mask:url({dv}) 0 0/{DW}px {H}px no-repeat}}
 .tag{{position:absolute;left:{PHOTO_W + 40}px;top:120px;width:{pan - 40}px;text-align:center;color:{INK}}}
 .pre{{display:block;font:400 26px/1 Poppins,sans-serif;letter-spacing:.03em;margin-bottom:10px}}
 .big{{display:block;font-family:Playfair,serif;font-style:italic;line-height:1.05;font-size:{size}px}}
 .seal{{position:absolute;left:{PHOTO_W + 40 + (pan - 40) / 2 - 98}px;top:{H / 2 - 98}px;width:196px;height:196px;border-radius:50%;background:{PAPER} url({PAPER_URL}) center/400px;box-shadow:0 3px 8px rgba(90,55,45,.22),0 0 0 1px rgba(210,164,148,.35);display:grid;place-items:center}}
+.rule{{display:block;width:64px;height:2px;margin:20px auto 0;border-radius:1px;background:linear-gradient(90deg,rgba(214,186,120,0),#C9A85F 18%,#EFE0B2 50%,#B48E43 82%,rgba(180,142,67,0))}}
 .url{{position:absolute;left:{PHOTO_W + 40}px;width:{pan - 40}px;bottom:92px;text-align:center;font:500 27px/1 Poppins,sans-serif;letter-spacing:.02em;color:{INK}}}
-</style></head><body><div class="ph"></div><div class="pan"></div><div class="dw"><div class="dm"></div></div>
-<div class="tag">{pre_html}<span class="big">{html.escape(big)}</span></div><div class="seal">{LOGO}</div><div class="url">17sortir.is</div></body></html>"""
+</style></head><body><div class="ph"></div><div class="pan"></div><div class="dw"><div class="dm"></div></div>{gull_div}
+<div class="tag">{pre_html}<span class="big">{html.escape(big)}</span><span class="rule"></span></div><div class="seal">{LOGO}</div><div class="url">17sortir.is</div></body></html>"""
 
 
 # ---------- yfirlit ----------
