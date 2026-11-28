@@ -147,35 +147,37 @@ def doily_motif():
 
 
 def doily_svg(motif, P=108):
-    """Blúndubrún teiknuð sem vektor: bogar, mynstur í hverjum boga, perluröð og saumur."""
+    """Blúndubrún teiknuð sem vektor: hálfhringir eins og hringir lógósins."""
     import math
-    R, CX, Wd, Hd = 54, 56, 130, 1080
-    RY = P / 2  # bogarnir eru sporöskjur: sama dýpt, breidd eftir bili
+    R = P / 2; CX = R + 2; Wd, Hd = 130, 1080
     parts, holes = [], []
-    for k in range(-1, Hd // P + 2):
+    sc = R / 54
+    for k in range(-1, Hd // int(P) + 2):
         cy = P / 2 + k * P
-        parts.append(f'<ellipse cx="{CX}" cy="{cy}" rx="{R}" ry="{RY}"/>')
-        fx, fy = CX - 8, cy
-        if motif == 'stjarna':   # sex mjó blöð: stjörnulegt, desember
-            n, off, rx, ry = 6, 12, 4.2, 8.5
-        else:                    # fimm ávöl blöð: blóm, allt árið
-            n, off, rx, ry = 5, 10, 5.6, 7.2
+        parts.append(f'<circle cx="{CX}" cy="{cy}" r="{R}"/>')
+        fx, fy = CX - 8 * sc, cy
+        if motif == 'stjarna':
+            n, off, rx, ry = 6, 12 * sc, 4.2 * sc, 8.5 * sc
+        else:
+            n, off, rx, ry = 5, 10 * sc, 5.6 * sc, 7.2 * sc
         for i in range(n):
             a = i * 360 / n - 90
             x, y = fx + off * math.cos(math.radians(a)), fy + off * math.sin(math.radians(a))
-            holes.append(f'<ellipse cx="{x:.2f}" cy="{y:.2f}" rx="{rx}" ry="{ry}" transform="rotate({a + 90:.1f} {x:.2f} {y:.2f})"/>')
-        holes.append(f'<circle cx="{fx}" cy="{fy}" r="3"/>')
-        nd = max(9, round(13 * RY / 54))
+            holes.append(f'<ellipse cx="{x:.2f}" cy="{y:.2f}" rx="{rx:.2f}" ry="{ry:.2f}" transform="rotate({a + 90:.1f} {x:.2f} {y:.2f})"/>')
+        holes.append(f'<circle cx="{fx:.2f}" cy="{fy}" r="{3 * sc:.2f}"/>')
+        nd = round(13 * sc)
         for i in range(nd):
             a = math.radians(105 + i * 150 / (nd - 1))
-            holes.append(f'<circle cx="{CX + 43 * math.cos(a):.2f}" cy="{cy + (RY - 11) * math.sin(a):.2f}" r="2.1"/>')
+            holes.append(f'<circle cx="{CX + (R - 11) * math.cos(a):.2f}" cy="{cy + (R - 11) * math.sin(a):.2f}" r="2.1"/>')
         holes.append(f'<circle cx="{CX + 10}" cy="{cy + P / 2}" r="3.2"/>')
     for y in range(4, Hd, 10):
         holes.append(f'<circle cx="{CX + 40}" cy="{y}" r="1.6"/>')
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{Wd}" height="{Hd}" viewBox="0 0 {Wd} {Hd}"><defs><mask id="m">'
            f'<g fill="#fff"><rect x="{CX}" y="0" width="{Wd - CX}" height="{Hd}"/>{"".join(parts)}</g>'
            f'<g fill="#000">{"".join(holes)}</g></mask></defs><rect width="{Wd}" height="{Hd}" fill="#fff" mask="url(#m)"/></svg>')
-    return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
+    return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode(), CX
+
+
 LOGO = (HERE / 'assets/logo.svg').read_text().replace(
     'width="805" height="805"', 'width="170" height="170"').replace('#DFBDB1', '#C99787')
 
@@ -186,8 +188,8 @@ def card_html(photo_jpg_b64, tag, motif):
     avail = pan - 90
     size = min(52, round(avail / (max(len(big), 1) * 0.53)))
     pre_html = f'<span class="pre">{html.escape(pre)}</span>' if pre else ''
-    L = PHOTO_W - 56
-    dv = doily_svg(motif, CFG.get('duka_bil', 154))
+    dv, dcx = doily_svg(motif, CFG.get('duka_bil', 120))
+    L = PHOTO_W - round(dcx)
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 *{{margin:0;box-sizing:border-box}}
 body{{width:{W}px;height:{H}px;overflow:hidden;background:{PAPER};position:relative}}
