@@ -1,0 +1,38 @@
+name: Sækja hráefni (frumskrár mynda)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'Vöruauðkenni, aðskilin með bili'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  saekja:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sækja frumskrár
+        env:
+          IDS: ${{ inputs.ids }}
+        run: |
+          mkdir -p /tmp/h
+          for id in $IDS; do
+            src=$(curl -s "https://17sortir.is/wp-json/wc/store/v1/products/$id" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['images'][0]['src'])")
+            ext="${src##*.}"
+            curl -sL -A "Velora-17sortir-snidmat/1.0" -o "/tmp/h/$id.$ext" "$src"
+            echo "$id $src"
+          done
+          ls -la /tmp/h
+      - name: Ýta á hraefni-grein
+        run: |
+          git config user.name "17sortir-snidmat"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan hraefni
+          git rm -rq --cached . && find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/h/* .
+          git add -A && git commit -qm "Hráefni: $(ls | tr '\n' ' ')"
+          git push -f origin hraefni
