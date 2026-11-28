@@ -1,4 +1,5 @@
-"""17 sortir: dagleg keyrsla sniðmáts B (kaka í fullri hæð, hliðarspjald).
+"""17 sortir: dagleg keyrsla sniðmátsins „Dúkur + innsigli“ (C).
+Kakan í fullri hæð, litaleiðrétt; blúndudúkur yfir brúninni og lógóið sem innsigli á pappírsspjaldi.
 
 1. Sækir allar birtar vörur úr opnu vöruviðmóti WooCommerce.
 2. Teiknar 1080x1080 mynd fyrir hverja vöru sem er með mynd á hæðina.
@@ -9,6 +10,8 @@ Aðeins nýjar eða breyttar vörur eru teiknaðar aftur.
 import base64, csv, hashlib, html, io, json, os, re, sys, time, urllib.request
 from pathlib import Path
 from PIL import Image
+sys.path.insert(0, str(Path(__file__).parent))
+from grade import grade
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent
@@ -120,27 +123,83 @@ def b64(path):
 FONTS = (
     "@font-face{font-family:Playfair;font-style:italic;font-weight:400;"
     f"src:url(data:font/woff2;base64,{b64(HERE / 'assets/playfair-display-latin-400-italic.woff2')})}}"
+    "@font-face{font-family:Poppins;font-weight:400;"
+    f"src:url(data:font/woff2;base64,{b64(HERE / 'assets/poppins-latin-400-normal.woff2')})}}"
     "@font-face{font-family:Poppins;font-weight:500;"
     f"src:url(data:font/woff2;base64,{b64(HERE / 'assets/poppins-latin-500-normal.woff2')})}}"
 )
+PAPER_URL = 'data:image/jpeg;base64,' + b64(HERE / 'assets/paper_panel.jpg')
+PAPER = '#FBF6F3'
+
+
+def season_on(rng, today=None):
+    import datetime
+    md = (today or datetime.date.today().isoformat())[5:]
+    a, b = rng
+    return a <= md <= b if a <= b else (md >= a or md <= b)
+
+
+def doily_motif():
+    for name, rng in CFG.get('dukamynstur', {}).items():
+        if season_on(rng):
+            return name
+    return 'blom'
+
+
+def doily_svg(motif):
+    """Blúndubrún teiknuð sem vektor: bogar, mynstur í hverjum boga, perluröð og saumur."""
+    import math
+    P, R, CX, Wd, Hd = 108, 54, 56, 130, 1080
+    parts, holes = [], []
+    for k in range(-1, Hd // P + 2):
+        cy = P / 2 + k * P
+        parts.append(f'<circle cx="{CX}" cy="{cy}" r="{R}"/>')
+        fx, fy = CX - 8, cy
+        if motif == 'stjarna':   # sex mjó blöð: stjörnulegt, desember
+            n, off, rx, ry = 6, 12, 4.2, 8.5
+        else:                    # fimm ávöl blöð: blóm, allt árið
+            n, off, rx, ry = 5, 10, 5.6, 7.2
+        for i in range(n):
+            a = i * 360 / n - 90
+            x, y = fx + off * math.cos(math.radians(a)), fy + off * math.sin(math.radians(a))
+            holes.append(f'<ellipse cx="{x:.2f}" cy="{y:.2f}" rx="{rx}" ry="{ry}" transform="rotate({a + 90:.1f} {x:.2f} {y:.2f})"/>')
+        holes.append(f'<circle cx="{fx}" cy="{fy}" r="3"/>')
+        for i in range(13):
+            a = math.radians(105 + i * 12.5)
+            holes.append(f'<circle cx="{CX + 43 * math.cos(a):.2f}" cy="{cy + 43 * math.sin(a):.2f}" r="2.1"/>')
+        holes.append(f'<circle cx="{CX + 10}" cy="{cy + P / 2}" r="3.2"/>')
+    for y in range(4, Hd, 10):
+        holes.append(f'<circle cx="{CX + 40}" cy="{y}" r="1.6"/>')
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{Wd}" height="{Hd}" viewBox="0 0 {Wd} {Hd}"><defs><mask id="m">'
+           f'<g fill="#fff"><rect x="{CX}" y="0" width="{Wd - CX}" height="{Hd}"/>{"".join(parts)}</g>'
+           f'<g fill="#000">{"".join(holes)}</g></mask></defs><rect width="{Wd}" height="{Hd}" fill="#fff" mask="url(#m)"/></svg>')
+    return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
 LOGO = (HERE / 'assets/logo.svg').read_text().replace(
-    'width="805" height="805"', 'width="176" height="176"').replace('#DFBDB1', LOGO_INK)
+    'width="805" height="805"', 'width="170" height="170"').replace('#DFBDB1', '#C99787')
 
 
-def card_html(photo_jpg_b64, tag):
+def card_html(photo_jpg_b64, tag, motif):
     pan = W - PHOTO_W
-    tsize = min(46, round((pan - 44) / (max(len(tag), 1) * 0.47)))
-    tag_html = f'<div class="tag" style="font-size:{tsize}px">{html.escape(tag)}</div>' if tag else '<div></div>'
+    pre, big = CFG.get('ordalag', {}).get(tag, ['fyrir', tag.lower()]) if tag else CFG['ordalag']['']
+    avail = pan - 90
+    size = min(52, round(avail / (max(len(big), 1) * 0.53)))
+    pre_html = f'<span class="pre">{html.escape(pre)}</span>' if pre else ''
+    L = PHOTO_W - 56
+    dv = doily_svg(motif)
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 *{{margin:0;box-sizing:border-box}}
-body{{width:{W}px;height:{H}px;overflow:hidden;background:{BAND}}}
+body{{width:{W}px;height:{H}px;overflow:hidden;background:{PAPER};position:relative}}
 .ph{{position:absolute;left:0;top:0;width:{PHOTO_W}px;height:{H}px;background:url(data:image/jpeg;base64,{photo_jpg_b64}) center/cover}}
-.pan{{position:absolute;right:0;top:0;width:{pan}px;height:{H}px;background:{BAND};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:84px 0 72px}}
-.pan::before{{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:{ROSE}}}
-.tag{{font-family:Playfair,serif;font-style:italic;line-height:1.1;color:{INK};text-align:center;padding:0 18px}}
-.url{{font:500 28px/1 Poppins,sans-serif;letter-spacing:.02em;color:{INK}}}
-</style></head><body><div class="ph"></div>
-<div class="pan">{tag_html}<div>{LOGO}</div><div class="url">17sortir.is</div></div></body></html>"""
+.pan{{position:absolute;left:{PHOTO_W}px;top:0;width:{pan}px;height:{H}px;background:url({PAPER_URL}) center/cover}}
+.dw{{position:absolute;left:{L}px;top:0;width:130px;height:{H}px;filter:drop-shadow(-1.5px 1.5px 2px rgba(90,55,45,.24))}}
+.dm{{width:130px;height:{H}px;background:url({PAPER_URL}) center/cover;-webkit-mask:url({dv}) 0 0/130px {H}px no-repeat;mask:url({dv}) 0 0/130px {H}px no-repeat}}
+.tag{{position:absolute;left:{PHOTO_W + 40}px;top:120px;width:{pan - 40}px;text-align:center;color:{INK}}}
+.pre{{display:block;font:400 26px/1 Poppins,sans-serif;letter-spacing:.03em;margin-bottom:10px}}
+.big{{display:block;font-family:Playfair,serif;font-style:italic;line-height:1.05;font-size:{size}px}}
+.seal{{position:absolute;left:{PHOTO_W + 40 + (pan - 40) / 2 - 98}px;top:{H / 2 - 98}px;width:196px;height:196px;border-radius:50%;background:{PAPER} url({PAPER_URL}) center/400px;box-shadow:0 3px 8px rgba(90,55,45,.22),0 0 0 1px rgba(210,164,148,.35);display:grid;place-items:center}}
+.url{{position:absolute;left:{PHOTO_W + 40}px;width:{pan - 40}px;bottom:92px;text-align:center;font:500 27px/1 Poppins,sans-serif;letter-spacing:.02em;color:{INK}}}
+</style></head><body><div class="ph"></div><div class="pan"></div><div class="dw"><div class="dm"></div></div>
+<div class="tag">{pre_html}<span class="big">{html.escape(big)}</span></div><div class="seal">{LOGO}</div><div class="url">17sortir.is</div></body></html>"""
 
 
 # ---------- yfirlit ----------
@@ -178,6 +237,8 @@ def main():
     print(f'{len(items)} vörur sóttar')
 
     from playwright.sync_api import sync_playwright
+    motif = doily_motif()
+    print('mynstur í blúndu:', motif)
     rows, skipped, feed, new_manifest = [], [], [], {}
     rendered = 0
     with sync_playwright() as p:
@@ -196,7 +257,7 @@ def main():
                 continue
             tag = tilefni(it)
             allowed = pid in CFG.get('leyfa_ferning', [])
-            h = hashlib.sha1((f"{src}|{tag}|{CFG['template_version']}" + ('|L' if allowed else '')).encode()).hexdigest()
+            h = hashlib.sha1((f"{src}|{tag}|{CFG['template_version']}|{motif}" + ('|L' if allowed else '')).encode()).hexdigest()
             old = manifest.get(str(pid))
             out = IMG / f'{pid}.jpg'
             if old and old['hash'] == h and out.exists() and old.get('status') == 'ok':
@@ -212,8 +273,8 @@ def main():
                 if img.height / img.width < CFG['min_portrait_ratio'] and not allowed:
                     status = 'skip'
                 else:
-                    buf = io.BytesIO(); photo_column(img).save(buf, 'JPEG', quality=92)
-                    page.set_content(card_html(base64.b64encode(buf.getvalue()).decode(), tag))
+                    buf = io.BytesIO(); photo_column(grade(img)).save(buf, 'JPEG', quality=92)
+                    page.set_content(card_html(base64.b64encode(buf.getvalue()).decode(), tag, motif))
                     page.wait_for_timeout(150)
                     png = page.screenshot(type='png')
                     Image.open(io.BytesIO(png)).convert('RGB').save(out, 'JPEG', quality=88, optimize=True)
@@ -256,7 +317,7 @@ def main():
     # GitHub slekkur á tímasettum keyrslum í opnum repo-um eftir 60 daga án virkni.
     # Þessi skrá breytist í hverri keyrslu svo alltaf verður til commit.
     import datetime
-    (DOCS / 'sidasta-keyrsla.txt').write_text(datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC') + '\n' + stats + '\n', encoding='utf-8')
+    (DOCS / 'sidasta-keyrsla.txt').write_text(datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC') + '\n' + stats + '\n', encoding='utf-8')
     print(stats)
 
 

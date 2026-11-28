@@ -1,5 +1,5 @@
 {
-  "template_version": "B-1",
+  "template_version": "C-1",
   "shop": "https://17sortir.is",
   "pages_base": "https://sigms89.github.io/17sortir-snidmat",
   "label_field": "custom_label_0",
@@ -209,6 +209,96 @@
     "Hrekkjavaka": [
       "10-01",
       "10-31"
+    ]
+  },
+  "_ordalag": "Hvernig tilefnið birtist á spjaldinu: [lítil lína, stóra orðið]. 'fyrir jólin' o.s.frv.",
+  "ordalag": {
+    "Jól": [
+      "fyrir",
+      "jólin"
+    ],
+    "Áramót": [
+      "fyrir",
+      "áramótin"
+    ],
+    "Páskar": [
+      "fyrir",
+      "páskana"
+    ],
+    "Konudagur": [
+      "fyrir",
+      "konudaginn"
+    ],
+    "Bóndadagur": [
+      "fyrir",
+      "bóndadaginn"
+    ],
+    "Mæðradagur": [
+      "fyrir",
+      "mæðradaginn"
+    ],
+    "Hrekkjavaka": [
+      "fyrir",
+      "hrekkjavöku"
+    ],
+    "Fermingar": [
+      "fyrir",
+      "fermingu"
+    ],
+    "Brúðkaup": [
+      "fyrir",
+      "brúðkaup"
+    ],
+    "Útskrift": [
+      "fyrir",
+      "útskrift"
+    ],
+    "Babyshower": [
+      "fyrir",
+      "babyshower"
+    ],
+    "Nafnaveislur": [
+      "fyrir",
+      "nafnaveislu"
+    ],
+    "Barnaafmæli": [
+      "fyrir",
+      "afmælið"
+    ],
+    "Tækifæri": [
+      "fyrir",
+      "öll tilefni"
+    ],
+    "Fyrirtæki": [
+      "fyrir",
+      "vinnustaðinn"
+    ],
+    "Veislubitar": [
+      "fyrir",
+      "veisluna"
+    ],
+    "Vegan": [
+      "",
+      "vegan"
+    ],
+    "Eftirréttir": [
+      "fyrir",
+      "eftirréttinn"
+    ],
+    "Kökur": [
+      "fyrir",
+      "öll tilefni"
+    ],
+    "": [
+      "fyrir",
+      "öll tilefni"
+    ]
+  },
+  "_dukamynstur": "Mynstrið í blúndunni eftir árstíð (MM-DD). 'stjarna' í desember, annars 'blom'.",
+  "dukamynstur": {
+    "stjarna": [
+      "11-15",
+      "01-06"
     ]
   }
 }

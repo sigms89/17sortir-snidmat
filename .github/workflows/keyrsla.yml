@@ -26,7 +26,7 @@ jobs:
           python-version: '3.12'
       - name: Setja upp
         run: |
-          pip install playwright==1.48.0 pillow==11.0.0
+          pip install playwright==1.48.0 pillow==11.0.0 numpy==2.1.3
           python -m playwright install --with-deps chromium
       - name: Teikna og skrifa straum
         run: python snidmat/render.py
