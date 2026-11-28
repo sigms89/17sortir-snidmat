@@ -1,5 +1,5 @@
 {
-  "template_version": "C-1",
+  "template_version": "C-2",
   "shop": "https://17sortir.is",
   "pages_base": "https://sigms89.github.io/17sortir-snidmat",
   "label_field": "custom_label_0",
@@ -300,5 +300,7 @@
       "11-15",
       "01-06"
     ]
-  }
+  },
+  "_duka_bil": "Bil á milli boga í blúndunni í px (af 1080). 108 = 10 bogar, 154 = 7 bogar, 216 = 5 bogar.",
+  "duka_bil": 154
 }

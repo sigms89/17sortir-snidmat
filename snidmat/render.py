@@ -146,14 +146,15 @@ def doily_motif():
     return 'blom'
 
 
-def doily_svg(motif):
+def doily_svg(motif, P=108):
     """Blúndubrún teiknuð sem vektor: bogar, mynstur í hverjum boga, perluröð og saumur."""
     import math
-    P, R, CX, Wd, Hd = 108, 54, 56, 130, 1080
+    R, CX, Wd, Hd = 54, 56, 130, 1080
+    RY = P / 2  # bogarnir eru sporöskjur: sama dýpt, breidd eftir bili
     parts, holes = [], []
     for k in range(-1, Hd // P + 2):
         cy = P / 2 + k * P
-        parts.append(f'<circle cx="{CX}" cy="{cy}" r="{R}"/>')
+        parts.append(f'<ellipse cx="{CX}" cy="{cy}" rx="{R}" ry="{RY}"/>')
         fx, fy = CX - 8, cy
         if motif == 'stjarna':   # sex mjó blöð: stjörnulegt, desember
             n, off, rx, ry = 6, 12, 4.2, 8.5
@@ -164,9 +165,10 @@ def doily_svg(motif):
             x, y = fx + off * math.cos(math.radians(a)), fy + off * math.sin(math.radians(a))
             holes.append(f'<ellipse cx="{x:.2f}" cy="{y:.2f}" rx="{rx}" ry="{ry}" transform="rotate({a + 90:.1f} {x:.2f} {y:.2f})"/>')
         holes.append(f'<circle cx="{fx}" cy="{fy}" r="3"/>')
-        for i in range(13):
-            a = math.radians(105 + i * 12.5)
-            holes.append(f'<circle cx="{CX + 43 * math.cos(a):.2f}" cy="{cy + 43 * math.sin(a):.2f}" r="2.1"/>')
+        nd = max(9, round(13 * RY / 54))
+        for i in range(nd):
+            a = math.radians(105 + i * 150 / (nd - 1))
+            holes.append(f'<circle cx="{CX + 43 * math.cos(a):.2f}" cy="{cy + (RY - 11) * math.sin(a):.2f}" r="2.1"/>')
         holes.append(f'<circle cx="{CX + 10}" cy="{cy + P / 2}" r="3.2"/>')
     for y in range(4, Hd, 10):
         holes.append(f'<circle cx="{CX + 40}" cy="{y}" r="1.6"/>')
@@ -185,7 +187,7 @@ def card_html(photo_jpg_b64, tag, motif):
     size = min(52, round(avail / (max(len(big), 1) * 0.53)))
     pre_html = f'<span class="pre">{html.escape(pre)}</span>' if pre else ''
     L = PHOTO_W - 56
-    dv = doily_svg(motif)
+    dv = doily_svg(motif, CFG.get('duka_bil', 154))
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 *{{margin:0;box-sizing:border-box}}
 body{{width:{W}px;height:{H}px;overflow:hidden;background:{PAPER};position:relative}}
