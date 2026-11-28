@@ -10,8 +10,8 @@
   "name": "Jólabox – makkarónur"
  },
  "7203": {
-  "hash": "ce24573e7714d4861ab4007f51ce3bb1d9be5dcf",
-  "status": "skip",
+  "hash": "f913294d515c6cf7faa4d1cd77fcafe451f0d9bc",
+  "status": "ok",
   "name": "Jóla Kransakökuskál með kransabitum"
  },
  "1306": {
@@ -975,8 +975,8 @@
   "name": "Makkarónur með/án merkingar"
  },
  "357": {
-  "hash": "21418eca70b92dcba7e90cbaef4bb10f60ff96db",
-  "status": "skip",
+  "hash": "2e8a41e5bd14e66fbee19214cc1c38f02bf8e5ef",
+  "status": "ok",
   "name": "Kransabitar"
  },
  "252": {
