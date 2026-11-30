@@ -202,8 +202,11 @@ def gull_svg(kind, P, Wd):
     return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
 
 
-LOGO = (HERE / 'assets/logo.svg').read_text().replace(
-    'width="805" height="805"', 'width="170" height="170"').replace('#DFBDB1', '#C99787')
+LOGO_RAW = (HERE / 'assets/logo.svg').read_text()
+
+
+def logo_svg(size, color):
+    return LOGO_RAW.replace('width="805" height="805"', f'width="{size}" height="{size}"').replace('#DFBDB1', color)
 
 
 def card_html(photo_jpg_b64, tag, motif):
@@ -218,6 +221,8 @@ def card_html(photo_jpg_b64, tag, motif):
     dv, _ = doily_svg(motif, P, DW)
     gv = gull_svg(CFG.get('gull', ''), P, DW)
     gull_div = f'<div class="gl" style="position:absolute;left:{L}px;top:0;width:{DW}px;height:{H}px;background:url({gv}) 0 0/{DW}px {H}px no-repeat"></div>' if gv else ''
+    SD = CFG.get('innsigli_staerd', 200); LS = SD - 24; LC = CFG.get('logo_litur', '#A06D5E')
+    SEAL_TOP = CFG.get('innsigli_top', 96); TAG_TOP = SEAL_TOP + SD + 56
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 *{{margin:0;box-sizing:border-box}}
 body{{width:{W}px;height:{H}px;overflow:hidden;background:{PAPER};position:relative}}
@@ -225,14 +230,14 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:{PAPER};position:relat
 .pan{{position:absolute;left:{PHOTO_W}px;top:0;width:{pan}px;height:{H}px;background:url({PAPER_URL}) center/cover}}
 .dw{{position:absolute;left:{L}px;top:0;width:{DW}px;height:{H}px;filter:drop-shadow(-1.5px 1.5px 2px rgba(90,55,45,.24))}}
 .dm{{width:{DW}px;height:{H}px;background:url({PAPER_URL}) center/{DW}px {H}px no-repeat;-webkit-mask:url({dv}) 0 0/{DW}px {H}px no-repeat;mask:url({dv}) 0 0/{DW}px {H}px no-repeat}}
-.tag{{position:absolute;left:{PHOTO_W + 40}px;top:120px;width:{pan - 40}px;text-align:center;color:{INK}}}
+.tag{{position:absolute;left:{PHOTO_W + 40}px;top:{TAG_TOP}px;width:{pan - 40}px;text-align:center;color:{INK}}}
 .pre{{display:block;font:400 26px/1 Poppins,sans-serif;letter-spacing:.03em;margin-bottom:10px}}
 .big{{display:block;font-family:Playfair,serif;font-style:italic;line-height:1.05;font-size:{size}px}}
-.seal{{position:absolute;left:{PHOTO_W + 40 + (pan - 40) / 2 - 98}px;top:{H / 2 - 98}px;width:196px;height:196px;border-radius:50%;background:{PAPER} url({PAPER_URL}) center/400px;box-shadow:0 3px 8px rgba(90,55,45,.22),0 0 0 1px rgba(210,164,148,.35);display:grid;place-items:center}}
+.seal{{position:absolute;left:{PHOTO_W + 40 + (pan - 40) / 2 - SD / 2}px;top:{SEAL_TOP}px;width:{SD}px;height:{SD}px;border-radius:50%;background:#FDFAF7;box-shadow:0 2px 6px rgba(90,55,45,.16),0 0 0 1px rgba(160,112,95,.22);display:grid;place-items:center}}
 .rule{{display:block;width:64px;height:2px;margin:20px auto 0;border-radius:1px;background:linear-gradient(90deg,rgba(214,186,120,0),#C9A85F 18%,#EFE0B2 50%,#B48E43 82%,rgba(180,142,67,0))}}
 .url{{position:absolute;left:{PHOTO_W + 40}px;width:{pan - 40}px;bottom:92px;text-align:center;font:500 27px/1 Poppins,sans-serif;letter-spacing:.02em;color:{INK}}}
 </style></head><body><div class="ph"></div><div class="pan"></div><div class="dw"><div class="dm"></div></div>{gull_div}
-<div class="tag">{pre_html}<span class="big">{html.escape(big)}</span><span class="rule"></span></div><div class="seal">{LOGO}</div><div class="url">17sortir.is</div></body></html>"""
+<div class="tag">{pre_html}<span class="big">{html.escape(big)}</span><span class="rule"></span></div><div class="seal">{logo_svg(LS, LC)}</div></body></html>"""
 
 
 # ---------- yfirlit ----------
