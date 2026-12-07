@@ -189,6 +189,19 @@
       ],
       "tilefni": "Jól",
       "til": "2026-12-31"
+    },
+    {
+      "ids": [
+        4159,
+        624,
+        3343,
+        4183,
+        4186,
+        3605,
+        611
+      ],
+      "tilefni": "Jólagleði",
+      "til": "2026-12-20"
     }
   ],
   "_leyfa_ferning": "Vörur með ferningslaga eða breiða mynd sem er samt hrein vörumynd (ekki hönnuð grafík). Þær fá sniðmátið; veggurinn til hliðanna er skorinn.",
@@ -292,6 +305,10 @@
     "": [
       "fyrir",
       "öll tilefni"
+    ],
+    "Jólagleði": [
+      "fyrir",
+      "jólagleðina"
     ]
   },
   "_dukamynstur": "Mynstrið í blúndunni eftir árstíð (MM-DD). 'stjarna' í desember, annars 'blom'.",
