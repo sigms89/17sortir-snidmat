@@ -3,10 +3,10 @@
   "shop": "https://17sortir.is",
   "pages_base": "https://sigms89.github.io/17sortir-snidmat",
   "label_field": "custom_label_0",
-  "_aramot": "Áramótaútlit (E, samþykkt af Sigga 14.12.2026): vörur með tilefnið Áramót fá flugelda í blúnduna, gullneista og komandi ártal í gulli undir strikinu. Ártalið sést aðeins frá artal_fra til artal_til. virkt=false þar til Auður samþykkir.",
+  "_aramot": "Áramótaútlit (E, samþykkt af Sigga 14.12.2026): vörur með tilefnið Áramót fá flugelda í blúnduna, gullneista og komandi ártal í gulli undir strikinu. Ártalið sést aðeins frá artal_fra til artal_til. Siggi samþykkti útlitið 14.12.2026.",
   "_hlidrun": "Færir skurð breiðrar myndar til hægri (+) eða vinstri (−) í px, svo aðalatriðið lendi ekki undir blúndunni. 4643: talan 2027 í kransabitum.",
   "hlidrun": {"4643": 28},
-  "aramot": {"virkt": false, "artal_fra": "12-01", "artal_til": "01-06"},
+  "aramot": {"virkt": true, "artal_fra": "12-01", "artal_til": "01-06"},
   "min_portrait_ratio": 1.15,
   "_tilefni": "Fyrsta orðið sem finnst í nafni vörunnar ræður, annars fyrsti flokkurinn í röðinni sem varan er í.",
   "tilefni_ur_nafni": [
