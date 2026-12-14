@@ -92,13 +92,13 @@ def retailer_ids(p):
 
 
 # ---------- teikning ----------
-def photo_column(img):
+def photo_column(img, shift=0):
     """Kakan í fullri hæð. Breiðari myndir: veggurinn skorinn til hliðanna.
     Mjórri myndir: hliðarnar framlengdar úr ystu dálkum myndarinnar."""
     nat = round(img.width * H / img.height)
     r = img.resize((nat, H), Image.LANCZOS)
     if nat >= PHOTO_W:
-        left = (nat - PHOTO_W) // 2
+        left = max(0, min(nat - PHOTO_W, (nat - PHOTO_W) // 2 + shift))   # hlidrun í config færir skurðinn
         return r.crop((left, 0, left + PHOTO_W, H))
     from PIL import ImageFilter
     col = Image.new('RGB', (PHOTO_W, H))
@@ -342,7 +342,8 @@ def main():
             tag = tilefni(it)
             allowed = pid in CFG.get('leyfa_ferning', [])
             ar = aramot_artal() if tag == 'Áramót' else ''
-            h = hashlib.sha1((f"{src}|{tag}|{CFG['template_version']}|{motif}" + ('|L' if allowed else '') + (f'|ar{ar}' if ar else '')).encode()).hexdigest()
+            hl = CFG.get('hlidrun', {}).get(str(pid), 0)
+            h = hashlib.sha1((f"{src}|{tag}|{CFG['template_version']}|{motif}" + ('|L' if allowed else '') + (f'|s{hl}' if hl else '') + (f'|ar{ar}' if ar else '')).encode()).hexdigest()
             old = manifest.get(str(pid))
             out = IMG / f'{pid}.jpg'
             if old and old['hash'] == h and out.exists() and old.get('status') == 'ok':
@@ -358,7 +359,7 @@ def main():
                 if img.height / img.width < CFG['min_portrait_ratio'] and not allowed:
                     status = 'skip'
                 else:
-                    buf = io.BytesIO(); photo_column(grade(img)).save(buf, 'JPEG', quality=92)
+                    buf = io.BytesIO(); photo_column(grade(img), CFG.get('hlidrun', {}).get(str(pid), 0)).save(buf, 'JPEG', quality=92)
                     page.set_content(card_html(base64.b64encode(buf.getvalue()).decode(), tag, motif))
                     page.wait_for_timeout(150)
                     png = page.screenshot(type='png')
