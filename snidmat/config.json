@@ -3,6 +3,8 @@
   "shop": "https://17sortir.is",
   "pages_base": "https://sigms89.github.io/17sortir-snidmat",
   "label_field": "custom_label_0",
+  "_aramot": "Áramótaútlit (E, samþykkt af Sigga 14.12.2026): vörur með tilefnið Áramót fá flugelda í blúnduna, gullneista og komandi ártal í gulli undir strikinu. Ártalið sést aðeins frá artal_fra til artal_til. virkt=false þar til Auður samþykkir.",
+  "aramot": {"virkt": false, "artal_fra": "12-01", "artal_til": "01-06"},
   "min_portrait_ratio": 1.15,
   "_tilefni": "Fyrsta orðið sem finnst í nafni vörunnar ræður, annars fyrsti flokkurinn í röðinni sem varan er í.",
   "tilefni_ur_nafni": [
@@ -206,8 +208,7 @@
   "_leyfa_ferning": "Vörur með ferningslaga eða breiða mynd sem er samt hrein vörumynd (ekki hönnuð grafík). Þær fá sniðmátið; veggurinn til hliðanna er skorinn.",
   "leyfa_ferning": [
     357,
-    7203
-  ],
+    7203, 4643],
   "_arstidir": "Tilefni úr flokki sem gildir aðeins á árstíð (MM-DD). Utan hennar fær varan næsta flokk, t.d. Kransabitar sýna 'Jól' í nóv-des en 'Fermingar' annars. Tilefni úr nafni vörunnar (Jólakrans) gildir alltaf.",
   "arstidir": {
     "Jól": [

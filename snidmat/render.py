@@ -157,7 +157,20 @@ def doily_svg(motif, P=108, Wd=130):
         parts.append(f'<circle cx="{CX}" cy="{cy}" r="{R}"/>')
         # mynstrið situr allt vinstra megin við skilin, svo götin sýna alltaf myndina undir
         fx, fy = CX - 21 * sc, cy
-        if motif == 'stjarna':
+        if motif == 'flugeldur':
+            # áramót: tíu mjóir geislar, neisti á enda annars hvers
+            for i in range(10):
+                a = i * 36 - 90
+                ln = (7.2 if i % 2 == 0 else 5.4) * sc
+                off = 4.2 * sc + ln
+                x, y = fx + off * math.cos(math.radians(a)), fy + off * math.sin(math.radians(a))
+                holes.append(f'<ellipse cx="{x:.2f}" cy="{y:.2f}" rx="{1.15 * sc:.2f}" ry="{ln:.2f}" transform="rotate({a + 90:.1f} {x:.2f} {y:.2f})"/>')
+                if i % 2 == 0:
+                    d = off + ln + 3.4 * sc
+                    holes.append(f'<circle cx="{fx + d * math.cos(math.radians(a)):.2f}" cy="{fy + d * math.sin(math.radians(a)):.2f}" r="{1.3 * sc:.2f}"/>')
+            holes.append(f'<circle cx="{fx:.2f}" cy="{fy}" r="{2.6 * sc:.2f}"/>')
+            n = 0
+        elif motif == 'stjarna':
             n, off, rx, ry = 6, 10 * sc, 3.6 * sc, 7.4 * sc
         else:
             n, off, rx, ry = 5, 8.5 * sc, 4.8 * sc, 6.2 * sc
@@ -165,7 +178,8 @@ def doily_svg(motif, P=108, Wd=130):
             a = i * 360 / n - 90
             x, y = fx + off * math.cos(math.radians(a)), fy + off * math.sin(math.radians(a))
             holes.append(f'<ellipse cx="{x:.2f}" cy="{y:.2f}" rx="{rx:.2f}" ry="{ry:.2f}" transform="rotate({a + 90:.1f} {x:.2f} {y:.2f})"/>')
-        holes.append(f'<circle cx="{fx:.2f}" cy="{fy}" r="{3 * sc:.2f}"/>')
+        if motif != 'flugeldur':
+            holes.append(f'<circle cx="{fx:.2f}" cy="{fy}" r="{3 * sc:.2f}"/>')
         nd = CFG.get('perlur', 17)   # sautján perlur í hverjum boga: ein fyrir hverja sort
         for i in range(nd):
             a = math.radians(100 + i * 160 / (nd - 1))
@@ -202,6 +216,26 @@ def gull_svg(kind, P, Wd):
     return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
 
 
+def aramot_artal(today=None):
+    """Ártalið á áramótaspjöldum: komandi ár, aðeins innan gluggans í config (sjálfgefið 1. des. til 6. jan.)."""
+    import datetime
+    a = CFG.get('aramot', {})
+    if not a.get('virkt'):
+        return ''
+    d = datetime.date.fromisoformat(today) if today else datetime.date.today()
+    if not season_on([a.get('artal_fra', '12-01'), a.get('artal_til', '01-06')], d.isoformat()):
+        return ''
+    return str(d.year + 1 if d.month == 12 else d.year)
+
+
+def neisti(cx, cy, r, op=1):
+    """Fjögurra arma gullneisti, eins og stjörnuljós."""
+    k = r * .22
+    d = (f'M{cx} {cy - r} Q{cx + k} {cy - k} {cx + r} {cy} Q{cx + k} {cy + k} {cx} {cy + r} '
+         f'Q{cx - k} {cy + k} {cx - r} {cy} Q{cx - k} {cy - k} {cx} {cy - r}Z')
+    return f'<path d="{d}" fill="url(#g)" opacity="{op}"/>'
+
+
 LOGO_RAW = (HERE / 'assets/logo.svg').read_text()
 
 
@@ -215,6 +249,9 @@ def card_html(photo_jpg_b64, tag, motif):
     avail = pan - 90
     size = min(52, round(avail / (max(len(big), 1) * 0.53)))
     pre_html = f'<span class="pre">{html.escape(pre)}</span>' if pre else ''
+    artal = aramot_artal() if tag == 'Áramót' else ''
+    if artal:
+        motif = 'flugeldur'
     P = CFG.get('duka_bil', 120)
     L = PHOTO_W - round(P / 2 + 2)
     DW = W - L   # pappír blúndunnar nær alla leið út að hægri brún, svo engin skil sjást á spjaldinu
@@ -223,6 +260,14 @@ def card_html(photo_jpg_b64, tag, motif):
     gull_div = f'<div class="gl" style="position:absolute;left:{L}px;top:0;width:{DW}px;height:{H}px;background:url({gv}) 0 0/{DW}px {H}px no-repeat"></div>' if gv else ''
     SD = CFG.get('innsigli_staerd', 200); LS = SD - 24; LC = CFG.get('logo_litur', '#A06D5E')
     SEAL_TOP = CFG.get('innsigli_top', 96); TAG_TOP = SEAL_TOP + SD + 56
+    ar_html = spark = ''
+    if artal:
+        cx0 = PHOTO_W + 40 + (pan - 40) / 2
+        sp = [(cx0 - 78, TAG_TOP + 4, 9, .9), (cx0 + 84, TAG_TOP + 30, 6, .8), (cx0 + 66, TAG_TOP - 18, 4, .6),
+              (cx0 - 64, TAG_TOP + 108, 5, .7), (cx0 + 30, TAG_TOP + 150, 7, .85), (cx0 - 22, TAG_TOP + 176, 3.5, .55)]
+        spark = (f'<svg style="position:absolute;left:0;top:0" width="{W}" height="{H}"><defs>{GULL}</defs>'
+                 + ''.join(neisti(*q) for q in sp) + '</svg>')
+        ar_html = f'<span class="ar">{artal}</span>'
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 *{{margin:0;box-sizing:border-box}}
 body{{width:{W}px;height:{H}px;overflow:hidden;background:{PAPER};position:relative}}
@@ -235,9 +280,10 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:{PAPER};position:relat
 .big{{display:block;font-family:Playfair,serif;font-style:italic;line-height:1.05;font-size:{size}px}}
 .seal{{position:absolute;left:{PHOTO_W + 40 + (pan - 40) / 2 - SD / 2}px;top:{SEAL_TOP}px;width:{SD}px;height:{SD}px;border-radius:50%;background:#FDFAF7;box-shadow:0 2px 6px rgba(90,55,45,.16),0 0 0 1px rgba(160,112,95,.22);display:grid;place-items:center}}
 .rule{{display:block;width:64px;height:2px;margin:20px auto 0;border-radius:1px;background:linear-gradient(90deg,rgba(214,186,120,0),#C9A85F 18%,#EFE0B2 50%,#B48E43 82%,rgba(180,142,67,0))}}
+.ar{{display:block;margin-top:18px;font:italic 400 58px/1 Playfair,serif;letter-spacing:.04em;background:linear-gradient(135deg,#E6D29A,#B48E43 38%,#EFE0B2 55%,#A9853B 80%,#D6BA78);-webkit-background-clip:text;background-clip:text;color:transparent}}
 .url{{position:absolute;left:{PHOTO_W + 40}px;width:{pan - 40}px;bottom:92px;text-align:center;font:500 27px/1 Poppins,sans-serif;letter-spacing:.02em;color:{INK}}}
 </style></head><body><div class="ph"></div><div class="pan"></div><div class="dw"><div class="dm"></div></div>{gull_div}
-<div class="tag">{pre_html}<span class="big">{html.escape(big)}</span><span class="rule"></span></div><div class="seal">{logo_svg(LS, LC)}</div></body></html>"""
+<div class="tag">{pre_html}<span class="big">{html.escape(big)}</span><span class="rule"></span>{ar_html}</div>{spark}<div class="seal">{logo_svg(LS, LC)}</div></body></html>"""
 
 
 # ---------- yfirlit ----------
@@ -295,7 +341,8 @@ def main():
                 continue
             tag = tilefni(it)
             allowed = pid in CFG.get('leyfa_ferning', [])
-            h = hashlib.sha1((f"{src}|{tag}|{CFG['template_version']}|{motif}" + ('|L' if allowed else '')).encode()).hexdigest()
+            ar = aramot_artal() if tag == 'Áramót' else ''
+            h = hashlib.sha1((f"{src}|{tag}|{CFG['template_version']}|{motif}" + ('|L' if allowed else '') + (f'|ar{ar}' if ar else '')).encode()).hexdigest()
             old = manifest.get(str(pid))
             out = IMG / f'{pid}.jpg'
             if old and old['hash'] == h and out.exists() and old.get('status') == 'ok':
