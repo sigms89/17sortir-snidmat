@@ -1,4 +1,9 @@
 {
+ "7526": {
+  "hash": "dafd6f318f631532c27960cc79fb9c1506934621",
+  "status": "ok",
+  "name": "Fótboltakaka 2"
+ },
  "7483": {
   "hash": "d18e627de029daf05e02d2e51ca27231cc6cf6d0",
   "status": "ok",
@@ -50,7 +55,7 @@
   "name": "Hafmeyjan Ariel"
  },
  "7063": {
-  "hash": "3e935d26df1c0b97c05817df432342be318315fb",
+  "hash": "38526356de1d83866b286b793faf890c5788f2e4",
   "status": "ok",
   "name": "Retro Bangsi"
  },
@@ -263,11 +268,6 @@
   "hash": "8babe7d0d47bbc3b7f83fa85ebfbfaf4e056b675",
   "status": "skip",
   "name": "Merktar bollakökur"
- },
- "4166": {
-  "hash": "c5dc5f14122c372f0aed9ee30478a66d773e555f",
-  "status": "ok",
-  "name": "Veisluturninn"
  },
  "4162": {
   "hash": "fe4ef4dcc0950949b4bb72c42d290156969d82ae",
@@ -810,7 +810,7 @@
   "name": "Minions"
  },
  "1220": {
-  "hash": "245add5e0c2fa7f3b7cfe5c9b6a4896eca9b7f09",
+  "hash": "492ce36ede7a4dafb60dbb104af0853370f37419",
   "status": "ok",
   "name": "Kærleiksbirnir"
  },
@@ -899,11 +899,6 @@
   "status": "ok",
   "name": "Bangsakakan"
  },
- "850": {
-  "hash": "733a01b39d5a360d75b1ff5edbff9910b6df386d",
-  "status": "ok",
-  "name": "Jóla Veisluturn"
- },
  "750": {
   "hash": "e1c8dfb028c33048df2453e26fb5612ded4b6f97",
   "status": "skip",
@@ -923,11 +918,6 @@
   "hash": "198d31d9e85374d1c77ad4f04f1184aff6bc3843",
   "status": "ok",
   "name": "Krakka afmælisbakki"
- },
- "631": {
-  "hash": "338750a712a595a68a5535b030cf519627c5d50d",
-  "status": "ok",
-  "name": "Veisluturn"
  },
  "624": {
   "hash": "ba2543969594138283f17ef9fc2ed338823e5a78",
