@@ -735,7 +735,7 @@
   "name": "Útskrift"
  },
  "1406": {
-  "hash": "b397c2ec5233996218019730d0b8a0e5566b8b72",
+  "hash": "fb01d02b4e0fbd1bc0f1ab8e3328ea45b77d1faa",
   "status": "skip",
   "name": "Mini tarte-3 tegundir"
  },
@@ -755,12 +755,12 @@
   "name": "Mini sítrónutarte"
  },
  "1315": {
-  "hash": "906ce45704a602855696408dfec6a3ce136c677b",
+  "hash": "644ef51dcdcd09c0db84a6d03518edcc2d31b567",
   "status": "ok",
   "name": "Blandaðar sörur"
  },
  "1313": {
-  "hash": "6d318d770ebce678864f5663f043a4afb4183b5c",
+  "hash": "cadc089480da0481890ccc52ab0f3f632bb70c79",
   "status": "ok",
   "name": "Sörugerðarsett"
  },
@@ -955,7 +955,7 @@
   "name": "Marengsstafur"
  },
  "591": {
-  "hash": "2b76e31cb11b74b0ffd06d45fa5b896b78c58345",
+  "hash": "3e4c0bb2448c9aa3ea7ce3cd68c11d8cf8f740ce",
   "status": "ok",
   "name": "Sörur"
  },
@@ -965,7 +965,7 @@
   "name": "Makkarónur með/án merkingar"
  },
  "357": {
-  "hash": "fd5c198d241053697f0dead18866bad107b2b729",
+  "hash": "d22483b74d794e2893f66d7d233acbf3bac439b9",
   "status": "ok",
   "name": "Kransabitar"
  },
